@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore Olympic participation, medal achievements, sports trends and regional performance through interactive Tableau analytics.">
+    <title>Olympic Analytics | Games Performance</title>
+    <style>
+         :root {
+            --navy: #07172d;
+            --navy-2: #102a4b;
+            --blue: #1767a5;
+            --blue-light: #eaf3fb;
+            --gold: #e8ad19;
+            --gold-soft: #fff5d8;
+            --ink: #172b45;
+            --muted: #64748b;
+            --surface: #ffffff;
+            --page: #f5f7fb;
+            --line: #e7edf4;
+            --shadow: 0 16px 42px rgba(8, 27, 53, .10);
+        }
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            margin: 0;
+            color: var(--ink);
+            background: var(--page);
+            font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+            line-height: 1.6;
+        }
+        
+        a {
+            color: inherit;
+        }
+        
+        .oa-header {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            width: 100%;
+            background: rgba(7, 23, 45, .96);
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, .10);
+            backdrop-filter: blur(12px);
+        }
+        
+        .oa-nav {
+            width: min(1200px, calc(100% - 48px));
+            min-height: 76px;
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        
+        .oa-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 11px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.22rem;
+            font-weight: 800;
+            letter-spacing: .04em;
+            white-space: nowrap;
+        }
+        
+        .oa-brand-mark {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border-radius: 11px;
+            color: var(--navy);
+            background: linear-gradient(135deg, #ffe18a, var(--gold));
+            font-size: 1.1rem;
+        }
+        
+        .oa-links {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .oa-links a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, .82);
+            font-size: .94rem;
+            font-weight: 600;
+            transition: color .2s ease;
+        }
+        
+        .oa-links a:hover,
+        .oa-links a.active {
+            color: #ffd56a;
+        }
+        
+        .oa-nav-cta,
+        .oa-btn {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 9px;
+            min-height: 46px;
+            padding: 0 21px;
+            border: 0;
+            border-radius: 999px;
+            background: linear-gradient(135deg, #f6c84f, var(--gold));
+            color: #17243a;
+            text-decoration: none;
+            font-weight: 800;
+            font-size: .93rem;
+            box-shadow: 0 8px 22px rgba(232, 173, 25, .22);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        
+        .oa-nav-cta:hover,
+        .oa-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(232, 173, 25, .30);
+        }
+        
+        .oa-hero {
+            min-height: 650px;
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 90px 24px 100px;
+            color: #fff;
+            isolation: isolate;
+            background: radial-gradient(ellipse at 50% 115%, rgba(22, 111, 112, .75), transparent 43%), radial-gradient(ellipse at 50% 75%, rgba(35, 92, 139, .68), transparent 48%), linear-gradient(180deg, #071326 0%, #10294b 52%, #07172d 100%);
+        }
+        
+        .oa-hero::before {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            left: -12%;
+            right: -12%;
+            bottom: -49%;
+            height: 94%;
+            border-radius: 50% 50% 0 0;
+            border: 2px solid rgba(255, 255, 255, .15);
+            background: repeating-radial-gradient(ellipse at 50% 100%, transparent 0 34px, rgba(255, 255, 255, .10) 35px 37px, transparent 38px 62px);
+            box-shadow: 0 -30px 90px rgba(0, 0, 0, .18);
+        }
+        
+        .oa-hero::after {
+            content: "";
+            position: absolute;
+            z-index: -1;
+            inset: 0;
+            background: radial-gradient(circle at 13% 15%, rgba(255, 213, 106, .17), transparent 18%), radial-gradient(circle at 84% 19%, rgba(99, 183, 231, .16), transparent 18%), linear-gradient(90deg, rgba(3, 11, 24, .20), transparent 50%, rgba(3, 11, 24, .20));
+        }
+        
+        .oa-hero-inner {
+            width: min(900px, 100%);
+            position: relative;
+        }
+        
+        .oa-eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 15px;
+            border: 1px solid rgba(255, 213, 106, .40);
+            border-radius: 999px;
+            color: #ffe19a;
+            background: rgba(255, 255, 255, .07);
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+        
+        .oa-rings {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 28px auto 24px;
+        }
+        
+        .oa-ring {
+            width: 34px;
+            height: 34px;
+            border: 5px solid;
+            border-radius: 50%;
+            opacity: .95;
+        }
+        
+        .oa-ring:nth-child(1) {
+            border-color: #4fa4e8;
+        }
+        
+        .oa-ring:nth-child(2) {
+            border-color: #f3c94e;
+        }
+        
+        .oa-ring:nth-child(3) {
+            border-color: #f6f7fb;
+        }
+        
+        .oa-ring:nth-child(4) {
+            border-color: #48b982;
+        }
+        
+        .oa-ring:nth-child(5) {
+            border-color: #ed646b;
+        }
+        
+        .oa-hero h1 {
+            max-width: 850px;
+            margin: 0 auto 19px;
+            font-size: clamp(2.5rem, 5.5vw, 4.6rem);
+            line-height: 1.08;
+            letter-spacing: -.045em;
+            font-weight: 850;
+        }
+        
+        .oa-hero h1 span {
+            color: #f4c344;
+        }
+        
+        .oa-hero p {
+            max-width: 690px;
+            margin: 0 auto 30px;
+            color: rgba(255, 255, 255, .82);
+            font-size: clamp(1rem, 1.6vw, 1.15rem);
+        }
+        
+        .oa-hero-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+        
+        .oa-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 46px;
+            padding: 0 21px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, .48);
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            background: rgba(255, 255, 255, .07);
+        }
+        
+        .oa-btn-outline:hover {
+            background: rgba(255, 255, 255, .15);
+        }
+        
+        .oa-section {
+            padding: 88px 24px;
+        }
+        
+        .oa-container {
+            width: min(1160px, 100%);
+            margin: 0 auto;
+        }
+        
+        .oa-section-heading {
+            text-align: center;
+            max-width: 760px;
+            margin: 0 auto 45px;
+        }
+        
+        .oa-kicker {
+            display: inline-block;
+            color: #9a6b00;
+            background: var(--gold-soft);
+            border-radius: 999px;
+            padding: 7px 13px;
+            font-size: .72rem;
+            letter-spacing: .14em;
+            font-weight: 850;
+            text-transform: uppercase;
+        }
+        
+        .oa-section-heading h2 {
+            margin: 15px 0 10px;
+            font-size: clamp(1.8rem, 3vw, 2.55rem);
+            line-height: 1.2;
+            color: var(--navy);
+        }
+        
+        .oa-section-heading p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 1.02rem;
+        }
+        
+        .oa-about-grid {
+            display: grid;
+            grid-template-columns: .95fr 1.05fr;
+            gap: 54px;
+            align-items: center;
+        }
+        
+        .oa-medal-art {
+            min-height: 330px;
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            display: grid;
+            place-items: center;
+            background: radial-gradient(circle at 50% 45%, #23496e, #091a31 72%);
+            box-shadow: var(--shadow);
+        }
+        
+        .oa-medal-art::before,
+        .oa-medal-art::after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 270px;
+            top: -45px;
+            border-radius: 28px;
+            transform: rotate(25deg);
+            opacity: .78;
+        }
+        
+        .oa-medal-art::before {
+            left: 22%;
+            background: linear-gradient(135deg, #f7d45f, #a66b0a);
+        }
+        
+        .oa-medal-art::after {
+            right: 18%;
+            background: linear-gradient(135deg, #e8edf3, #8d9aaa);
+            transform: rotate(-25deg);
+        }
+        
+        .oa-medals {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            gap: 17px;
+            align-items: center;
+        }
+        
+        .oa-medal {
+            width: 112px;
+            height: 112px;
+            border-radius: 50%;
+            display: grid;
+            place-items: center;
+            border: 8px double rgba(255, 255, 255, .65);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, .28);
+            font-size: 2rem;
+            color: rgba(255, 255, 255, .95);
+        }
+        
+        .oa-medal.gold {
+            background: linear-gradient(135deg, #ffe58c, #c58a09);
+        }
+        
+        .oa-medal.silver {
+            background: linear-gradient(135deg, #f4f7fa, #8997a8);
+        }
+        
+        .oa-medal.bronze {
+            background: linear-gradient(135deg, #e9a16e, #99502b);
+        }
+        
+        .oa-medal-tag {
+            position: absolute;
+            z-index: 3;
+            bottom: 20px;
+            left: 20px;
+            color: #ffe28b;
+            background: rgba(4, 13, 27, .76);
+            border: 1px solid rgba(255, 226, 139, .35);
+            border-radius: 999px;
+            padding: 8px 13px;
+            font-size: .77rem;
+            font-weight: 800;
+        }
+        
+        .oa-about-copy h3 {
+            margin: 0 0 13px;
+            color: var(--blue);
+            font-size: 1.65rem;
+        }
+        
+        .oa-about-copy p {
+            margin: 0 0 15px;
+            color: #53647a;
+        }
+        
+        .oa-about-points {
+            display: grid;
+            gap: 10px;
+            margin-top: 22px;
+        }
+        
+        .oa-about-point {
+            display: flex;
+            gap: 11px;
+            align-items: flex-start;
+            color: #344860;
+            font-weight: 600;
+        }
+        
+        .oa-check {
+            flex: 0 0 23px;
+            width: 23px;
+            height: 23px;
+            display: grid;
+            place-items: center;
+            color: #0b865e;
+            background: #e3f6ee;
+            border-radius: 50%;
+            font-size: .85rem;
+        }
+        
+        .oa-stats {
+            padding: 58px 24px;
+            color: #fff;
+            background: linear-gradient(120deg, #071326, #102b50);
+        }
+        
+        .oa-stats-grid {
+            width: min(1100px, 100%);
+            margin: auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            text-align: center;
+        }
+        
+        .oa-stat strong {
+            display: block;
+            color: #f2bf36;
+            font-size: clamp(2rem, 4vw, 3rem);
+            line-height: 1.1;
+            font-weight: 850;
+        }
+        
+        .oa-stat span {
+            display: block;
+            margin-top: 9px;
+            color: rgba(255, 255, 255, .75);
+            font-size: .94rem;
+        }
+        
+        .oa-excellence {
+            min-height: 310px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 65px 24px;
+            color: #fff;
+            background: linear-gradient(rgba(5, 17, 34, .70), rgba(5, 17, 34, .78)), repeating-linear-gradient(165deg, #17395a 0 40px, #102b49 40px 80px, #152f4d 80px 120px);
+        }
+        
+        .oa-excellence h2 {
+            margin: 0 0 12px;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+        }
+        
+        .oa-excellence h2 span {
+            color: #f4c344;
+        }
+        
+        .oa-excellence p {
+            max-width: 680px;
+            margin: 0 auto;
+            color: rgba(255, 255, 255, .82);
+            font-size: 1.03rem;
+        }
+        
+        .oa-insights {
+            background: #f7f9fc;
+        }
+        
+        .oa-insight-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 22px;
+        }
+        
+        .oa-insight-card {
+            padding: 27px 25px;
+            min-height: 185px;
+            background: #fff;
+            border: 1px solid var(--line);
+            border-top: 3px solid var(--blue);
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(8, 27, 53, .055);
+            transition: transform .2s ease, box-shadow .2s ease;
+        }
+        
+        .oa-insight-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+        
+        .oa-insight-icon {
+            width: 43px;
+            height: 43px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--blue-light);
+            color: var(--blue);
+            font-size: 1.25rem;
+            margin-bottom: 17px;
+        }
+        
+        .oa-insight-card h3 {
+            margin: 0 0 8px;
+            color: var(--blue);
+            font-size: 1.12rem;
+        }
+        
+        .oa-insight-card p {
+            margin: 0;
+            color: var(--muted);
+            font-size: .94rem;
+        }
+        
+        .oa-cta {
+            padding: 75px 24px;
+            background: #fff;
+            text-align: center;
+        }
+        
+        .oa-cta h2 {
+            margin: 0 0 12px;
+            color: var(--navy);
+            font-size: clamp(1.8rem, 3vw, 2.45rem);
+        }
+        
+        .oa-cta p {
+            margin: 0 auto 25px;
+            max-width: 650px;
+            color: var(--muted);
+        }
+        
+        .oa-footer {
+            padding: 27px 24px;
+            background: #061326;
+            color: rgba(255, 255, 255, .72);
+        }
+        
+        .oa-footer-inner {
+            width: min(1160px, 100%);
+            margin: auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 18px;
+            flex-wrap: wrap;
+        }
+        
+        .oa-footer strong {
+            color: #fff;
+        }
+        
+        .oa-footer-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .oa-footer a {
+            color: #f4c344;
+            text-decoration: none;
+            font-weight: 650;
+        }
+        
+        @media (max-width: 850px) {
+            .oa-nav {
+                width: min(100% - 32px, 700px);
+                padding: 12px 0;
+                flex-wrap: wrap;
+            }
+            .oa-links {
+                order: 3;
+                width: 100%;
+                justify-content: center;
+                gap: 18px;
+                flex-wrap: wrap;
+            }
+            .oa-about-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+            .oa-medal-art {
+                min-height: 280px;
+            }
+            .oa-stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .oa-insight-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 540px) {
+            .oa-nav {
+                justify-content: center;
+            }
+            .oa-brand {
+                width: 100%;
+                justify-content: center;
+            }
+            .oa-nav-cta {
+                margin: auto;
+            }
+            .oa-hero {
+                min-height: 590px;
+                padding-top: 70px;
+            }
+            .oa-section {
+                padding: 65px 18px;
+            }
+            .oa-medals {
+                gap: 8px;
+            }
+            .oa-medal {
+                width: 82px;
+                height: 82px;
+                font-size: 1.45rem;
+                border-width: 5px;
+            }
+            .oa-stats-grid,
+            .oa-insight-grid {
+                grid-template-columns: 1fr;
+            }
+            .oa-footer-inner {
+                justify-content: center;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="oa-header">
+        <nav class="oa-nav" aria-label="Main navigation">
+            <a class="oa-brand" href="/">
+                <span class="oa-brand-mark">🏅</span>
+                <span>OLYMPIC ANALYTICS</span>
+            </a>
+            <div class="oa-links">
+                <a class="active" href="/">Home</a>
+                <a href="#about">Project Overview</a>
+                <a href="/dashboard">Dashboards</a>
+                <a href="/story">Story</a>
+            </div>
+            <a class="oa-nav-cta" href="/dashboard">Explore Data <span aria-hidden="true">→</span></a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="oa-hero" id="home">
+            <div class="oa-hero-inner">
+                <span class="oa-eyebrow">The Olympic Games · Data Analytics</span>
+                <div class="oa-rings" aria-label="Five Olympic-colour rings">
+                    <span class="oa-ring"></span><span class="oa-ring"></span><span class="oa-ring"></span><span class="oa-ring"></span><span class="oa-ring"></span>
+                </div>
+                <h1>Global Sports Performance <span>Analytics Dashboard</span></h1>
+                <p>Explore Olympic participation, medal achievements, country comparisons, regional performance and sports trends through interactive Tableau dashboards and a multi-scene data story.</p>
+                <div class="oa-hero-actions">
+                    <a class="oa-btn" href="/dashboard">Explore Dashboards <span aria-hidden="true">→</span></a>
+                    <a class="oa-btn-outline" href="/story">Discover the Story</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="oa-section" id="about">
+            <div class="oa-container">
+                <div class="oa-section-heading">
+                    <span class="oa-kicker">About the Project</span>
+                    <h2>Olympic Games Performance Analytics</h2>
+                    <p>This project analyses historical Olympic Games data to explore athlete participation, medal distributions, regional performance and sport-specific patterns.</p>
+                </div>
+                <div class="oa-about-grid">
+                    <div class="oa-medal-art" role="img" aria-label="Illustration of gold, silver and bronze medals">
+                        <div class="oa-medals">
+                            <div class="oa-medal gold">★</div>
+                            <div class="oa-medal silver">★</div>
+                            <div class="oa-medal bronze">★</div>
+                        </div>
+                        <span class="oa-medal-tag">🥇 Gold · Silver · Bronze</span>
+                    </div>
+                    <div class="oa-about-copy">
+                        <h3>About This Analytics Project</h3>
+                        <p>Explore the evolution of Olympic performance through interactive visual analysis. Compare countries, examine medal achievements and investigate how participation and sporting performance vary across regions and disciplines.</p>
+                        <p>The project brings together multiple Tableau worksheets, three interactive dashboards and a Tableau Story, presented through a Flask-based web application.</p>
+                        <div class="oa-about-points">
+                            <div class="oa-about-point"><span class="oa-check">✓</span><span>Country-wise medal and performance comparisons</span></div>
+                            <div class="oa-about-point"><span class="oa-check">✓</span><span>Regional and host-country analysis</span></div>
+                            <div class="oa-about-point"><span class="oa-check">✓</span><span>Athlete participation and sport-category insights</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="oa-stats" aria-label="Project summary">
+            <div class="oa-stats-grid">
+                <div class="oa-stat"><strong>3</strong><span>Interactive Dashboards</span></div>
+                <div class="oa-stat"><strong>1</strong><span>Olympic Data Story</span></div>
+                <div class="oa-stat"><strong>10</strong><span>Sport Categories</span></div>
+                <div class="oa-stat"><strong>60</strong><span>Countries Represented</span></div>
+            </div>
+        </section>
+
+        <section class="oa-excellence">
+            <div>
+                <span class="oa-kicker">From Data to Discovery</span>
+                <h2>Where Data Meets <span>Excellence</span></h2>
+                <p>Explore the numbers behind Olympic achievement—from medal trends and country comparisons to regional performance and athlete participation.</p>
+            </div>
+        </section>
+
+        <section class="oa-section oa-insights" id="insights">
+            <div class="oa-container">
+                <div class="oa-section-heading">
+                    <span class="oa-kicker">Key Analysis Areas</span>
+                    <h2>Explore the Data Insights</h2>
+                    <p>Navigate the key questions explored in the Olympic analytics dashboards.</p>
+                </div>
+                <div class="oa-insight-grid">
+                    <article class="oa-insight-card">
+                        <div class="oa-insight-icon">🏆</div>
+                        <h3>Medal Achievements</h3>
+                        <p>Compare total medals and gold, silver and bronze results across participating countries.</p>
+                    </article>
+                    <article class="oa-insight-card">
+                        <div class="oa-insight-icon">📈</div>
+                        <h3>Performance Trends</h3>
+                        <p>Explore how Olympic medal results change over time and across Summer and Winter Games.</p>
+                    </article>
+                    <article class="oa-insight-card">
+                        <div class="oa-insight-icon">🌍</div>
+                        <h3>Regional Patterns</h3>
+                        <p>Compare medal performance and participation across different geographic regions.</p>
+                    </article>
+                    <article class="oa-insight-card">
+                        <div class="oa-insight-icon">🏃</div>
+                        <h3>Athlete Participation</h3>
+                        <p>Examine athlete participation and compare performance across countries and sports.</p>
+                    </article>
+                    <article class="oa-insight-card">
+                        <div class="oa-insight-icon">🎯</div>
+                        <h3>Sport-Specific Analysis</h3>
+                        <p>Investigate medal achievements and average medal performance across sport categories.</p>
+                    </article>
+                    <article class="oa-insight-card">
+                        <div class="oa-insight-icon">🏟️</div>
+                        <h3>Host-Country Comparison</h3>
+                        <p>Explore medal achievements among Olympic host nations and compare their results.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="oa-cta">
+            <div class="oa-container">
+                <span class="oa-kicker">Start Exploring</span>
+                <h2>Discover the Story Behind the Medals</h2>
+                <p>Use the interactive dashboards to explore Olympic performance, or follow the Tableau Story for a guided sequence of insights.</p>
+                <div class="oa-hero-actions">
+                    <a class="oa-btn" href="/dashboard">View Dashboards →</a>
+                    <a class="oa-btn-outline" style="background:var(--navy);border-color:var(--navy);" href="/story">Explore the Story</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="oa-footer">
+        <div class="oa-footer-inner">
+            <div><strong>OLYMPIC ANALYTICS</strong> <span>· Interactive Tableau Project</span></div>
+            <div class="oa-footer-links"><a href="/">Home</a><a href="/dashboard">Dashboards</a><a href="/story">Story</a></div>
+            <div>Built with Flask &amp; Tableau</div>
+        </div>
+    </footer>
+
+</body>
+
+</html>
